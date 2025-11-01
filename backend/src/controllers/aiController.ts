@@ -7,6 +7,7 @@ import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { getAIService, getContextManager } from '../services/ai';
 import { GenerationType } from '../types/ai.types';
+import { ValidationEngine } from '../services/validation';
 
 /**
  * Generate code based on user request
@@ -247,6 +248,40 @@ export const testConnection = async (req: AuthRequest, res: Response): Promise<v
     console.error('AI connection test failed:', error);
     res.status(500).json({
       error: 'AI connection test failed',
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+};
+
+/**
+ * Validate code manually
+ */
+export const validateCode = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { code, language } = req.body;
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+
+    if (!code || !language) {
+      res.status(400).json({ error: 'Code and language are required' });
+      return;
+    }
+
+    const validationEngine = new ValidationEngine();
+    const result = await validationEngine.quickValidate(code, language);
+
+    res.json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    console.error('Code validation error:', error);
+    res.status(500).json({
+      error: 'Code validation failed',
       message: error instanceof Error ? error.message : 'Unknown error',
     });
   }

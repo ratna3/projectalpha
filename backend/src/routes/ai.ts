@@ -12,6 +12,7 @@ import {
   getConversation,
   deleteConversation,
   testConnection,
+  validateCode,
 } from '../controllers/aiController';
 
 const router = Router();
@@ -57,5 +58,12 @@ router.delete('/conversation/:conversationId', deleteConversation);
  * Test AI service connection
  */
 router.get('/test', testConnection);
+
+/**
+ * POST /api/ai/validate
+ * Validate code manually
+ * Body: { code, language }
+ */
+router.post('/validate', validateCode);
 
 export default router;

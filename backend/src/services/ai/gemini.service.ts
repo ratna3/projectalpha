@@ -15,6 +15,7 @@ import {
 } from '../../types/ai.types';
 import { ResponseParser } from './response.parser';
 import { PromptTemplates } from './prompts';
+import { ValidationEngine } from '../validation';
 
 export class GeminiService extends BaseAIService {
   protected provider = AIProvider.GEMINI;
@@ -24,6 +25,7 @@ export class GeminiService extends BaseAIService {
   private generativeModel: GenerativeModel;
   private responseParser: ResponseParser;
   private promptTemplates: PromptTemplates;
+  private validationEngine: ValidationEngine;
 
   constructor(apiKey: string, model: string = 'gemini-pro') {
     super();
@@ -33,6 +35,7 @@ export class GeminiService extends BaseAIService {
     this.generativeModel = this.genAI.getGenerativeModel({ model: this.model });
     this.responseParser = new ResponseParser();
     this.promptTemplates = new PromptTemplates();
+    this.validationEngine = new ValidationEngine();
   }
 
   /**
@@ -98,6 +101,21 @@ export class GeminiService extends BaseAIService {
 
       // Parse the response to extract code
       const parsedCode = this.responseParser.parseCodeResponse(aiResponse.content);
+
+      // Validate the generated code
+      const validations = await this.validationEngine.validateFiles(parsedCode.files, {
+        checkSyntax: true,
+        checkDependencies: true,
+        autoFix: false,
+      });
+
+      const validationSummary = this.validationEngine.getValidationSummary(validations);
+
+      // Add validation results to the generated code
+      parsedCode.validation = {
+        summary: validationSummary,
+        fileValidations: validations,
+      };
 
       return parsedCode;
     } catch (error) {

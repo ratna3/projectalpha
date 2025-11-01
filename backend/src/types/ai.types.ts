@@ -85,6 +85,16 @@ export interface GeneratedCode {
   };
   instructions?: string[];
   explanation?: string;
+  validation?: {
+    summary: {
+      totalFiles: number;
+      filesWithErrors: number;
+      filesWithWarnings: number;
+      totalErrors: number;
+      totalWarnings: number;
+    };
+    fileValidations?: Map<string, unknown>;
+  };
 }
 
 export interface PromptTemplate {
