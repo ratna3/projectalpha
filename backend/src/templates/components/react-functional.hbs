@@ -1,0 +1,69 @@
+{{!--
+@name: React Functional Component
+@description: A basic React functional component with TypeScript
+@tags: react, component, functional, typescript
+@version: 1.0.0
+--}}
+{{#if typescript}}import React from 'react';
+
+{{#if props}}interface {{pascalCase componentName}}Props {
+{{#each props}}
+  {{name}}{{tsOptional optional}}: {{type}};{{#if description}} // {{description}}{{/if}}
+{{/each}}
+}
+
+{{/if}}export {{#if (eq exportType 'default')}}default {{/if}}function {{pascalCase componentName}}({{#if props}}{ {{#each props}}{{name}}{{#if default}} = {{default}}{{/if}}{{#unless @last}}, {{/unless}}{{/each}} }: {{pascalCase componentName}}Props{{/if}}) {
+{{#each useState}}
+  const [{{name}}, set{{pascalCase name}}] = React.useState<{{type}}>({{initialValue}});
+{{/each}}
+
+{{#each useEffect}}
+  React.useEffect(() => {
+    {{indent code 4}}
+{{#if cleanup}}
+    return () => {
+      {{indent cleanup 6}}
+    };
+{{/if}}
+  }, [{{join dependencies ', '}}]);
+{{/each}}
+
+  return (
+    <div className="{{kebabCase componentName}}{{#if styling}} {{styling}}{{/if}}">
+      <h1>{{pascalCase componentName}}</h1>
+      {/* Component content */}
+    </div>
+  );
+}{{#if (eq exportType 'named')}}
+
+export { {{pascalCase componentName}} };{{/if}}
+{{else}}import React from 'react';
+
+{{#if props}}const {{pascalCase componentName}} = ({{#if props}}{ {{#each props}}{{name}}{{#if default}} = {{default}}{{/if}}{{#unless @last}}, {{/unless}}{{/each}} }{{/if}}) => {
+{{else}}const {{pascalCase componentName}} = () => {
+{{/if}}
+{{#each useState}}
+  const [{{name}}, set{{pascalCase name}}] = React.useState({{initialValue}});
+{{/each}}
+
+{{#each useEffect}}
+  React.useEffect(() => {
+    {{indent code 4}}
+{{#if cleanup}}
+    return () => {
+      {{indent cleanup 6}}
+    };
+{{/if}}
+  }, [{{join dependencies ', '}}]);
+{{/each}}
+
+  return (
+    <div className="{{kebabCase componentName}}{{#if styling}} {{styling}}{{/if}}">
+      <h1>{{pascalCase componentName}}</h1>
+      {/* Component content */}
+    </div>
+  );
+};
+
+export default {{pascalCase componentName}};
+{{/if}}

@@ -7,6 +7,7 @@ import { redisClient } from './config/redis';
 import { prisma } from './config/database';
 import routes from './routes';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { templateService } from './services/templates';
 
 const app: Express = express();
 
@@ -36,6 +37,11 @@ const startServer = async () => {
     await prisma.$connect();
     console.log('✅ Database connected successfully');
 
+    // Initialize template service
+    await templateService.initialize();
+    const templateStats = templateService.getStats();
+    console.log(`✅ Template service initialized (${templateStats.totalTemplates} templates loaded)`);
+
     // Start server
     const server = app.listen(config.port, () => {
       console.log(`
@@ -48,6 +54,10 @@ const startServer = async () => {
 ║   Port:        ${config.port.toString().padEnd(43)}║
 ║   Database:    ✅ Connected                               ║
 ║   Redis:       ${redisClient.isReady() ? '✅ Connected' : '❌ Disconnected'}                              ║
+║   Templates:   ✅ ${templateStats.totalTemplates.toString()} loaded${' '.repeat(37 - templateStats.totalTemplates.toString().length)}║
+║                                                            ║
+╚════════════════════════════════════════════════════════════╝
+      `);
 ║                                                            ║
 ╚════════════════════════════════════════════════════════════╝
       `);

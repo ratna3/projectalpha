@@ -1,0 +1,236 @@
+{{!--
+@name: React List Component
+@description: A list component with filtering, sorting, and pagination
+@tags: react, list, component, typescript, table
+@version: 1.0.0
+--}}
+import React, { useState, useMemo } from 'react';
+
+interface {{pascalCase itemName}} {
+{{#each fields}}
+  {{name}}: {{type}};
+{{/each}}
+}
+
+interface {{pascalCase componentName}}Props {
+  items: {{pascalCase itemName}}[];
+  onItemClick?: (item: {{pascalCase itemName}}) => void;
+  onItemDelete?: (item: {{pascalCase itemName}}) => void;
+  itemsPerPage?: number;
+}
+
+export default function {{pascalCase componentName}}({ 
+  items, 
+  onItemClick, 
+  onItemDelete,
+  itemsPerPage = 10 
+}: {{pascalCase componentName}}Props) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sortField, setSortField] = useState<keyof {{pascalCase itemName}} | null>(null);
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // Filter items based on search term
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return items;
+    
+    return items.filter(item =>
+      {{#if searchableFields}}
+      {{#each searchableFields}}
+      String(item.{{this}}).toLowerCase().includes(searchTerm.toLowerCase()){{#unless @last}} ||
+      {{/unless}}
+      {{/each}}
+      {{else}}
+      Object.values(item).some(value =>
+        String(value).toLowerCase().includes(searchTerm.toLowerCase())
+      )
+      {{/if}}
+    );
+  }, [items, searchTerm]);
+
+  // Sort items
+  const sortedItems = useMemo(() => {
+    if (!sortField) return filteredItems;
+
+    return [...filteredItems].sort((a, b) => {
+      const aVal = a[sortField];
+      const bVal = b[sortField];
+      
+      if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [filteredItems, sortField, sortDirection]);
+
+  // Paginate items
+  const paginatedItems = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return sortedItems.slice(startIndex, startIndex + itemsPerPage);
+  }, [sortedItems, currentPage, itemsPerPage]);
+
+  const totalPages = Math.ceil(sortedItems.length / itemsPerPage);
+
+  const handleSort = (field: keyof {{pascalCase itemName}}) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
+
+  return (
+    <div className="{{kebabCase componentName}}">
+      <div className="mb-4 flex justify-between items-center">
+        <h2 className="text-2xl font-bold">{{title}}</h2>
+        <input
+          type="text"
+          placeholder="Search..."
+          value={searchTerm}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      {{#if displayMode}}
+      {{#if (eq displayMode 'table')}}
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            <tr>
+{{#each fields}}
+              <th
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                onClick={() => handleSort('{{name}}')}
+              >
+                {{label}}
+                {sortField === '{{name}}' && (
+                  <span className="ml-1">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                )}
+              </th>
+{{/each}}
+              {{#if (or onItemClick onItemDelete)}}
+              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Actions
+              </th>
+              {{/if}}
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {paginatedItems.length === 0 ? (
+              <tr>
+                <td colSpan={{{length fields}}} className="px-6 py-4 text-center text-gray-500">
+                  No items found
+                </td>
+              </tr>
+            ) : (
+              paginatedItems.map((item, index) => (
+                <tr key={index} className="hover:bg-gray-50">
+{{#each fields}}
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    {item.{{name}}}
+                  </td>
+{{/each}}
+                  {{#if (or onItemClick onItemDelete)}}
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    {{#if onItemClick}}
+                    <button
+                      onClick={() => onItemClick(item)}
+                      className="text-blue-600 hover:text-blue-900 mr-2"
+                    >
+                      View
+                    </button>
+                    {{/if}}
+                    {{#if onItemDelete}}
+                    <button
+                      onClick={() => onItemDelete(item)}
+                      className="text-red-600 hover:text-red-900"
+                    >
+                      Delete
+                    </button>
+                    {{/if}}
+                  </td>
+                  {{/if}}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      {{else}}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {paginatedItems.length === 0 ? (
+          <div className="col-span-full text-center text-gray-500 py-8">
+            No items found
+          </div>
+        ) : (
+          paginatedItems.map((item, index) => (
+            <div
+              key={index}
+              className="border rounded-lg p-4 hover:shadow-lg transition-shadow cursor-pointer"
+              onClick={() => onItemClick?.(item)}
+            >
+{{#each fields}}
+              <div className="mb-2">
+                <span className="font-medium text-gray-700">{{label}}:</span>{' '}
+                <span className="text-gray-900">{item.{{name}}}</span>
+              </div>
+{{/each}}
+              {{#if onItemDelete}}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onItemDelete(item);
+                }}
+                className="mt-2 text-red-600 hover:text-red-900 text-sm"
+              >
+                Delete
+              </button>
+              {{/if}}
+            </div>
+          ))
+        )}
+      </div>
+      {{/if}}
+      {{else}}
+      <div className="space-y-2">
+        {paginatedItems.map((item, index) => (
+          <div key={index} className="p-4 border rounded hover:bg-gray-50">
+            {JSON.stringify(item)}
+          </div>
+        ))}
+      </div>
+      {{/if}}
+
+      {totalPages > 1 && (
+        <div className="mt-4 flex justify-center items-center gap-2">
+          <button
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+            className="px-3 py-1 border rounded disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Previous
+          </button>
+          <span className="text-sm text-gray-600">
+            Page {currentPage} of {totalPages}
+          </span>
+          <button
+            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            disabled={currentPage === totalPages}
+            className="px-3 py-1 border rounded disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      <div className="mt-2 text-sm text-gray-500 text-center">
+        Showing {paginatedItems.length} of {sortedItems.length} items
+        {searchTerm && ` (filtered from ${items.length} total)`}
+      </div>
+    </div>
+  );
+}

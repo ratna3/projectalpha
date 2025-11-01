@@ -1,0 +1,71 @@
+{{!--
+@name: Express CRUD Routes
+@description: Complete CRUD operations for an Express REST API
+@tags: express, api, crud, rest, typescript
+@version: 1.0.0
+--}}
+import { Router, Request, Response } from 'express';
+{{#if authentication}}import { authenticate } from '../middleware/auth';{{/if}}
+{{#if validation}}import { validate } from '../middleware/validation';{{/if}}
+import * as {{camelCase routeName}}Controller from '../controllers/{{kebabCase routeName}}.controller';
+
+const router = Router();
+
+/**
+ * @route   GET /api/{{path}}
+ * @desc    Get all {{pluralize routeName}}
+ * @access  {{#if authentication}}Private{{else}}Public{{/if}}
+ */
+router.get(
+  '/',
+  {{#if authentication}}authenticate,{{/if}}
+  {{camelCase routeName}}Controller.getAll
+);
+
+/**
+ * @route   GET /api/{{path}}/:id
+ * @desc    Get {{routeName}} by ID
+ * @access  {{#if authentication}}Private{{else}}Public{{/if}}
+ */
+router.get(
+  '/:id',
+  {{#if authentication}}authenticate,{{/if}}
+  {{camelCase routeName}}Controller.getById
+);
+
+/**
+ * @route   POST /api/{{path}}
+ * @desc    Create new {{routeName}}
+ * @access  {{#if authentication}}Private{{else}}Public{{/if}}
+ */
+router.post(
+  '/',
+  {{#if authentication}}authenticate,{{/if}}
+  {{#if validation}}validate({{camelCase routeName}}Controller.createSchema),{{/if}}
+  {{camelCase routeName}}Controller.create
+);
+
+/**
+ * @route   PUT /api/{{path}}/:id
+ * @desc    Update {{routeName}}
+ * @access  {{#if authentication}}Private{{else}}Public{{/if}}
+ */
+router.put(
+  '/:id',
+  {{#if authentication}}authenticate,{{/if}}
+  {{#if validation}}validate({{camelCase routeName}}Controller.updateSchema),{{/if}}
+  {{camelCase routeName}}Controller.update
+);
+
+/**
+ * @route   DELETE /api/{{path}}/:id
+ * @desc    Delete {{routeName}}
+ * @access  {{#if authentication}}Private{{else}}Public{{/if}}
+ */
+router.delete(
+  '/:id',
+  {{#if authentication}}authenticate,{{/if}}
+  {{camelCase routeName}}Controller.deleteById
+);
+
+export default router;

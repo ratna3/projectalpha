@@ -1,0 +1,56 @@
+{{!--
+@name: Package.json
+@description: NPM package.json file template
+@tags: npm, config, package, json
+@version: 1.0.0
+--}}
+{
+  "name": "{{kebabCase projectName}}",
+  "version": "{{default version '1.0.0'}}",
+  "description": "{{default description 'A MinimeAI generated project'}}",
+  {{#if author}}"author": "{{author}}",{{/if}}
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+{{#if scripts}}
+{{#each scripts}}
+    "{{@key}}": "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+{{else}}
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "test": "vitest"
+{{/if}}
+  },
+  "dependencies": {
+{{#if dependencies}}
+{{#each dependencies}}
+    "{{@key}}": "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+{{else}}
+    "express": "^4.18.2",
+    "dotenv": "^16.3.1"
+{{/if}}
+  },
+  "devDependencies": {
+{{#if devDependencies}}
+{{#each devDependencies}}
+    "{{@key}}": "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+{{else}}
+    "typescript": "^5.3.0",
+    "@types/node": "^20.10.0",
+    "tsx": "^4.7.0",
+    "eslint": "^8.55.0",
+    "prettier": "^3.1.0"
+{{/if}}
+  },
+  "keywords": [
+    "minimeai",
+    "generated"
+  ],
+  "license": "MIT"
+}

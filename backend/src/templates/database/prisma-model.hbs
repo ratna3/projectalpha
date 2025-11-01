@@ -1,0 +1,39 @@
+{{!--
+@name: Prisma Model
+@description: Prisma schema model definition
+@tags: prisma, database, schema, model
+@version: 1.0.0
+--}}
+model {{pascalCase modelName}} {
+{{#each fields}}
+  {{name}}  {{type}}{{#if required}}{{else}}?{{/if}}  {{#if unique}}@unique{{/if}}{{#if default}}@default({{default}}){{/if}}{{#if updatedAt}}@updatedAt{{/if}}{{#if attributes}}{{#each attributes}} {{this}}{{/each}}{{/if}}
+{{/each}}
+
+{{#each relations}}
+{{#if (eq type 'one-to-one')}}
+  {{field}}  {{model}}{{#if references}}  @relation(fields: [{{field}}Id], references: [{{references}}]{{#if onDelete}}, onDelete: {{onDelete}}{{/if}}){{/if}}
+  {{field}}Id  String{{#if references}}{{else}}?{{/if}}
+{{else if (eq type 'one-to-many')}}
+  {{field}}  {{model}}[]
+{{else if (eq type 'many-to-many')}}
+  {{field}}  {{model}}[]
+{{/if}}
+{{/each}}
+
+{{#if indexes}}
+{{#each indexes}}
+  @@index([{{join fields ', '}}]{{#if name}}, name: "{{name}}"{{/if}})
+{{/each}}
+{{/if}}
+
+{{#if unique}}
+{{#each unique}}
+  @@unique([{{join this ', '}}])
+{{/each}}
+{{/if}}
+
+{{#if timestamps}}
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+{{/if}}
+}

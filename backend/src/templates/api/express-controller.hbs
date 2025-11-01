@@ -1,0 +1,224 @@
+{{!--
+@name: Express Controller
+@description: Express controller with request handlers
+@tags: express, controller, typescript, rest
+@version: 1.0.0
+--}}
+import { Request, Response, NextFunction } from 'express';
+{{#if database}}import { prisma } from '../lib/prisma';{{/if}}
+{{#if validation}}import { z } from 'zod';{{/if}}
+
+{{#if validation}}
+// Validation schemas
+export const createSchema = z.object({
+{{#each requestBody}}
+  {{name}}: z.{{type}}(){{#if required}}{{else}}.optional(){{/if}}{{#if description}}, // {{description}}{{/if}}
+{{/each}}
+});
+
+export const updateSchema = z.object({
+{{#each requestBody}}
+  {{name}}: z.{{type}}().optional(){{#if description}}, // {{description}}{{/if}}
+{{/each}}
+});
+
+{{/if}}
+/**
+ * Get all {{pluralize modelName}}
+ */
+export const getAll = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { page = 1, limit = 10, sort = 'createdAt', order = 'desc' } = req.query;
+    
+{{#if database}}
+    const skip = (Number(page) - 1) * Number(limit);
+    const take = Number(limit);
+
+    const [items, total] = await Promise.all([
+      prisma.{{camelCase modelName}}.findMany({
+        skip,
+        take,
+        orderBy: {
+          [String(sort)]: order === 'asc' ? 'asc' : 'desc',
+        },
+      }),
+      prisma.{{camelCase modelName}}.count(),
+    ]);
+
+    res.json({
+      success: true,
+      data: items,
+      pagination: {
+        page: Number(page),
+        limit: Number(limit),
+        total,
+        totalPages: Math.ceil(total / Number(limit)),
+      },
+    });
+{{else}}
+    // TODO: Implement data retrieval logic
+    res.json({
+      success: true,
+      data: [],
+      message: 'Not implemented yet',
+    });
+{{/if}}
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get {{modelName}} by ID
+ */
+export const getById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+{{#if database}}
+    const item = await prisma.{{camelCase modelName}}.findUnique({
+      where: { id },
+    });
+
+    if (!item) {
+      res.status(404).json({
+        success: false,
+        message: '{{pascalCase modelName}} not found',
+      });
+      return;
+    }
+
+    res.json({
+      success: true,
+      data: item,
+    });
+{{else}}
+    // TODO: Implement data retrieval logic
+    res.json({
+      success: true,
+      data: { id },
+      message: 'Not implemented yet',
+    });
+{{/if}}
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Create new {{modelName}}
+ */
+export const create = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+{{#if validation}}
+    const validatedData = createSchema.parse(req.body);
+{{else}}
+    const data = req.body;
+{{/if}}
+
+{{#if database}}
+    const item = await prisma.{{camelCase modelName}}.create({
+      data: {{#if validation}}validatedData{{else}}data{{/if}},
+    });
+
+    res.status(201).json({
+      success: true,
+      data: item,
+      message: '{{pascalCase modelName}} created successfully',
+    });
+{{else}}
+    // TODO: Implement data creation logic
+    res.status(201).json({
+      success: true,
+      data: {{#if validation}}validatedData{{else}}data{{/if}},
+      message: '{{pascalCase modelName}} created successfully',
+    });
+{{/if}}
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Update {{modelName}}
+ */
+export const update = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+{{#if validation}}
+    const validatedData = updateSchema.parse(req.body);
+{{else}}
+    const data = req.body;
+{{/if}}
+
+{{#if database}}
+    const item = await prisma.{{camelCase modelName}}.update({
+      where: { id },
+      data: {{#if validation}}validatedData{{else}}data{{/if}},
+    });
+
+    res.json({
+      success: true,
+      data: item,
+      message: '{{pascalCase modelName}} updated successfully',
+    });
+{{else}}
+    // TODO: Implement update logic
+    res.json({
+      success: true,
+      data: { id, ...{{#if validation}}validatedData{{else}}data{{/if}} },
+      message: '{{pascalCase modelName}} updated successfully',
+    });
+{{/if}}
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Delete {{modelName}}
+ */
+export const deleteById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+{{#if database}}
+    await prisma.{{camelCase modelName}}.delete({
+      where: { id },
+    });
+
+    res.json({
+      success: true,
+      message: '{{pascalCase modelName}} deleted successfully',
+    });
+{{else}}
+    // TODO: Implement delete logic
+    res.json({
+      success: true,
+      message: '{{pascalCase modelName}} deleted successfully',
+    });
+{{/if}}
+  } catch (error) {
+    next(error);
+  }
+};
