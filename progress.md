@@ -58,13 +58,13 @@
 - [x] Implement theme system (dark/light mode)
 
 ### 1.3 Backend Foundation
-- [ ] Initialize Node.js + Express + TypeScript
-- [ ] Setup PostgreSQL database
-- [ ] Configure Prisma ORM
-- [ ] Setup Redis connection
-- [ ] Configure Docker for isolated code execution
-- [ ] Implement authentication middleware
-- [ ] Setup API structure and routes
+- [x] Initialize Node.js + Express + TypeScript
+- [x] Setup PostgreSQL database
+- [x] Configure Prisma ORM
+- [x] Setup Redis connection
+- [x] Configure Docker for isolated code execution
+- [x] Implement authentication middleware
+- [x] Setup API structure and routes
 
 ---
 
