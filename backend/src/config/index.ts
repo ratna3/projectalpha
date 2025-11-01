@@ -27,9 +27,10 @@ export const config = {
 
   // AI Provider
   ai: {
-    provider: process.env.AI_PROVIDER || 'openai',
+    provider: process.env.AI_PROVIDER || 'gemini',
     apiKey: process.env.OPENAI_API_KEY || '',
-    model: process.env.AI_MODEL || 'gpt-4-turbo-preview',
+    geminiApiKey: process.env.GEMINI_API_KEY || '',
+    model: process.env.AI_MODEL || 'gemini-pro',
   },
 
   // CORS
