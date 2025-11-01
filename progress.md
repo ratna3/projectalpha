@@ -42,11 +42,11 @@
 
 ### 1.1 Repository Setup
 - [x] Create project structure
-- [ ] Initialize Git repository
-- [ ] Setup monorepo structure (frontend/backend)
-- [ ] Configure TypeScript for both environments
-- [ ] Setup ESLint and Prettier
-- [ ] Create Docker development environment
+- [x] Initialize Git repository
+- [x] Setup monorepo structure (frontend/backend)
+- [x] Configure TypeScript for both environments
+- [x] Setup ESLint and Prettier
+- [x] Create Docker development environment
 
 ### 1.2 Frontend Foundation
 - [ ] Initialize Vite + React + TypeScript project
