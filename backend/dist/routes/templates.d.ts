@@ -1,0 +1,8 @@
+/**
+ * Template Routes
+ *
+ * API routes for template operations.
+ */
+declare const router: import("express-serve-static-core").Router;
+export default router;
+//# sourceMappingURL=templates.d.ts.map

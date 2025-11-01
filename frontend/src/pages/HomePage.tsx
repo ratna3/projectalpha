@@ -21,10 +21,16 @@ export default function HomePage() {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Link
-            to="/editor"
+            to="/chat"
             className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 bg-primary-600 text-white hover:bg-primary-700 h-12 px-8 py-3 text-lg"
           >
-            Start Building
+            Start Chatting
+          </Link>
+          <Link
+            to="/editor"
+            className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 border border-input hover:bg-accent hover:text-accent-foreground h-12 px-8 py-3 text-lg"
+          >
+            Code Editor
           </Link>
           <Link
             to="/projects"

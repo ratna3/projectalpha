@@ -4,6 +4,7 @@ import projectRoutes from './projects';
 import healthRoutes from './health';
 import aiRoutes from './ai';
 import templateRoutes from './templates';
+import chatRoutes from './chat';
 
 const router = Router();
 
@@ -11,6 +12,7 @@ router.use('/auth', authRoutes);
 router.use('/projects', projectRoutes);
 router.use('/ai', aiRoutes);
 router.use('/templates', templateRoutes);
+router.use('/chat', chatRoutes);
 router.use('/health', healthRoutes);
 
 export default router;
