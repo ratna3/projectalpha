@@ -358,3 +358,217 @@ model WorkflowSnapshot {
   @@index([stepNumber])
   @@map("workflow_snapshots")
 }
+
+// Component Library Models
+model Component {
+  id            String   @id @default(cuid())
+  name          String
+  displayName   String
+  category      String // ui, layout, navigation, forms, data-display, feedback, typography
+  description   String   @db.Text
+  code          String   @db.Text // TypeScript/JSX code
+  propsSchema   Json // JSON Schema for props
+  tags          String[] // For search
+  thumbnail     String? // Preview image URL
+  isPublic      Boolean  @default(true)
+  isDefault     Boolean  @default(false) // Pre-built component
+  framework     String   @default("react") // react, vue, angular
+  styleSystem   String   @default("tailwind") // tailwind, css-modules, styled-components
+  complexity    String   @default("simple") // simple, moderate, complex
+  usage         Int      @default(0) // Usage count
+  createdBy     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  variants      ComponentVariant[]
+  examples      ComponentExample[]
+  dependencies  ComponentDependency[]
+  userLibraries UserComponentLibrary[]
+
+  @@index([category])
+  @@index([isPublic])
+  @@index([isDefault])
+  @@index([framework])
+  @@index([tags])
+  @@map("components")
+}
+
+model ComponentVariant {
+  id            String   @id @default(cuid())
+  componentId   String
+  name          String // default, outlined, filled, ghost, etc.
+  displayName   String
+  description   String?
+  code          String   @db.Text // Modified code for variant
+  propsOverride Json? // Props specific to this variant
+  thumbnail     String?
+  isDefault     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  component Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  @@unique([componentId, name])
+  @@index([componentId])
+  @@map("component_variants")
+}
+
+model ComponentExample {
+  id          String   @id @default(cuid())
+  componentId String
+  title       String
+  description String?
+  code        String   @db.Text // Usage example code
+  category    String // basic, advanced, custom, integration
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  component Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  @@index([componentId])
+  @@map("component_examples")
+}
+
+model ComponentDependency {
+  id          String   @id @default(cuid())
+  componentId String
+  type        String // npm, component
+  name        String // Package name or component ID
+  version     String? // For npm packages
+  required    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  component Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  @@unique([componentId, type, name])
+  @@index([componentId])
+  @@map("component_dependencies")
+}
+
+model UserComponentLibrary {
+  id             String   @id @default(cuid())
+  userId         String
+  componentId    String
+  customName     String?
+  customProps    Json? // User's custom prop values
+  customCode     String?  @db.Text // User's modified code
+  projectId      String?
+  isFavorite     Boolean  @default(false)
+  lastUsed       DateTime @default(now())
+  usageCount     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  component Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, componentId, projectId])
+  @@index([userId])
+  @@index([componentId])
+  @@index([projectId])
+  @@index([isFavorite])
+  @@map("user_component_library")
+}
+
+// ============================================
+// Phase 5.3: Deployment Integration Models
+// ============================================
+
+model Deployment {
+  id           String   @id @default(cuid())
+  projectId    String
+  userId       String
+  provider     String // vercel, netlify, railway, docker
+  status       String // pending, building, ready, error, canceled
+  url          String? // Deployment URL
+  previewUrl   String? // Preview/staging URL
+  branch       String   @default("main")
+  commitHash   String?
+  buildTime    Int? // Build time in seconds
+  deployedAt   DateTime?
+  metadata     Json? // Provider-specific metadata
+  errorMessage String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  logs         DeploymentLog[]
+  environments DeploymentEnvironment[]
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([provider])
+  @@index([status])
+  @@map("deployments")
+}
+
+model DeploymentLog {
+  id           String   @id @default(cuid())
+  deploymentId String
+  timestamp    DateTime @default(now())
+  level        String // info, warn, error, debug
+  message      String   @db.Text
+  source       String? // build, runtime, system
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@index([deploymentId])
+  @@index([level])
+  @@map("deployment_logs")
+}
+
+model DeploymentEnvironment {
+  id           String   @id @default(cuid())
+  deploymentId String
+  key          String
+  value        String   @db.Text
+  isSecret     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@unique([deploymentId, key])
+  @@index([deploymentId])
+  @@map("deployment_environments")
+}
+
+model GitHubRepository {
+  id            String   @id @default(cuid())
+  projectId     String   @unique
+  userId        String
+  repoName      String
+  owner         String // GitHub username or organization
+  repoUrl       String
+  defaultBranch String   @default("main")
+  isPrivate     Boolean  @default(false)
+  webhookUrl    String?
+  webhookSecret String?
+  accessToken   String   @db.Text // Encrypted GitHub token
+  lastSyncAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([owner, repoName])
+  @@map("github_repositories")
+}
+
+model DeploymentConfig {
+  id             String   @id @default(cuid())
+  projectId      String   @unique
+  provider       String // vercel, netlify, railway
+  framework      String? // nextjs, vite, react, express
+  buildCommand   String   @default("npm run build")
+  outputDir      String   @default("dist")
+  installCommand String   @default("npm install")
+  nodeVersion    String   @default("18")
+  envVars        Json? // Default environment variables
+  config         Json? // Provider-specific configuration
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([provider])
+  @@map("deployment_configs")
+}

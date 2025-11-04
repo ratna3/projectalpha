@@ -10,6 +10,8 @@ import executionRoutes from './execution';
 import databaseRoutes from './database';
 import cacheRoutes from './cache';
 import generationRoutes from './generation';
+import componentRoutes from './components';
+import deploymentRoutes from './deployments';
 
 const router = Router();
 
@@ -20,6 +22,8 @@ router.use('/execution', executionRoutes);
 router.use('/database', databaseRoutes);
 router.use('/cache', cacheRoutes);
 router.use('/generation', generationRoutes);
+router.use('/components', componentRoutes);
+router.use('/deployments', deploymentRoutes);
 router.use('/ai', aiRoutes);
 router.use('/templates', templateRoutes);
 router.use('/chat', chatRoutes);
