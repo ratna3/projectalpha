@@ -1,0 +1,331 @@
+config:
+  target: "http://localhost:3000"
+  phases:
+    # Warm up phase
+    - duration: 60
+      arrivalRate: 5
+      name: "Warm up"
+    
+    # Ramp up phase
+    - duration: 120
+      arrivalRate: 5
+      rampTo: 50
+      name: "Ramp up load"
+    
+    # Sustained load phase
+    - duration: 300
+      arrivalRate: 50
+      name: "Sustained load"
+    
+    # Spike test phase
+    - duration: 60
+      arrivalRate: 100
+      name: "Spike test"
+    
+    # Cool down phase
+    - duration: 60
+      arrivalRate: 10
+      name: "Cool down"
+
+  payload:
+    path: "./test-data.csv"
+    fields:
+      - email
+      - password
+      - projectName
+
+  plugins:
+    metrics-by-endpoint:
+      stripQueryString: true
+
+  ensure:
+    maxErrorRate: 1  # Max 1% error rate
+    p99: 2000        # 99th percentile response time < 2s
+    p95: 1000        # 95th percentile response time < 1s
+
+scenarios:
+  # ============================================
+  # AUTHENTICATION FLOW
+  # ============================================
+  - name: "User Registration and Login"
+    weight: 20
+    flow:
+      - post:
+          url: "/api/auth/register"
+          json:
+            email: "{{ $randomString() }}@test.com"
+            name: "{{ $randomString() }}"
+            password: "TestPass123!"
+          capture:
+            - json: "$.token"
+              as: "authToken"
+            - json: "$.user.id"
+              as: "userId"
+          expect:
+            - statusCode: 201
+            - contentType: json
+            - hasProperty: token
+
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "test@example.com"
+            password: "TestPass123!"
+          expect:
+            - statusCode: 200
+            - hasProperty: token
+
+  # ============================================
+  # PROJECT CRUD OPERATIONS
+  # ============================================
+  - name: "Project Lifecycle"
+    weight: 30
+    flow:
+      # Login first
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "test@example.com"
+            password: "Password123!"
+          capture:
+            - json: "$.token"
+              as: "authToken"
+
+      # Create project
+      - post:
+          url: "/api/projects"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            name: "Load Test Project {{ $randomNumber(1, 10000) }}"
+            description: "Created during load test"
+          capture:
+            - json: "$.project.id"
+              as: "projectId"
+          expect:
+            - statusCode: 201
+
+      # Get project
+      - get:
+          url: "/api/projects/{{ projectId }}"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+
+      # Update project
+      - put:
+          url: "/api/projects/{{ projectId }}"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            description: "Updated during load test"
+          expect:
+            - statusCode: 200
+
+      # List projects
+      - get:
+          url: "/api/projects"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+
+      # Delete project
+      - delete:
+          url: "/api/projects/{{ projectId }}"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+
+  # ============================================
+  # AI CODE GENERATION
+  # ============================================
+  - name: "AI Code Generation"
+    weight: 40
+    flow:
+      # Login
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "test@example.com"
+            password: "Password123!"
+          capture:
+            - json: "$.token"
+              as: "authToken"
+
+      # Generate code
+      - post:
+          url: "/api/ai/generate"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            prompt: "Create a React {{ $randomString() }} component"
+            language: "typescript"
+            context:
+              projectType: "react"
+          expect:
+            - statusCode: 200
+            - hasProperty: code
+          afterResponse: "logResponse"
+
+      # Analyze code
+      - post:
+          url: "/api/ai/analyze"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            code: "export const Test = () => <div>Test</div>;"
+            language: "typescript"
+          expect:
+            - statusCode: 200
+
+      # Improve code
+      - post:
+          url: "/api/ai/improve"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            code: "function test() { var x = 1; }"
+            language: "javascript"
+            improvements: ["modernize", "type-safety"]
+          expect:
+            - statusCode: 200
+
+  # ============================================
+  # FILE OPERATIONS
+  # ============================================
+  - name: "File Management"
+    weight: 25
+    flow:
+      # Login
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "test@example.com"
+            password: "Password123!"
+          capture:
+            - json: "$.token"
+              as: "authToken"
+            - json: "$.user.id"
+              as: "userId"
+
+      # Create project first
+      - post:
+          url: "/api/projects"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            name: "File Test Project"
+          capture:
+            - json: "$.project.id"
+              as: "projectId"
+
+      # Create file
+      - post:
+          url: "/api/projects/{{ projectId }}/files"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            name: "test-{{ $randomNumber(1, 1000) }}.ts"
+            path: "/src"
+            content: "export const test = () => {};"
+            language: "typescript"
+          capture:
+            - json: "$.file.id"
+              as: "fileId"
+          expect:
+            - statusCode: 201
+
+      # Get file
+      - get:
+          url: "/api/projects/{{ projectId }}/files/{{ fileId }}"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+
+      # Update file
+      - put:
+          url: "/api/projects/{{ projectId }}/files/{{ fileId }}"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            content: "export const updated = () => { return true; };"
+          expect:
+            - statusCode: 200
+
+      # List files
+      - get:
+          url: "/api/projects/{{ projectId }}/files"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+
+  # ============================================
+  # CHAT INTERACTIONS
+  # ============================================
+  - name: "Chat with AI"
+    weight: 35
+    flow:
+      # Login
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "test@example.com"
+            password: "Password123!"
+          capture:
+            - json: "$.token"
+              as: "authToken"
+
+      # Create chat session
+      - post:
+          url: "/api/chat/sessions"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            title: "Load Test Chat"
+          capture:
+            - json: "$.session.id"
+              as: "sessionId"
+
+      # Send messages
+      - loop:
+          - post:
+              url: "/api/chat/message"
+              headers:
+                Authorization: "Bearer {{ authToken }}"
+              json:
+                message: "How do I create a {{ $randomString() }} component?"
+                sessionId: "{{ sessionId }}"
+              expect:
+                - statusCode: 200
+                - hasProperty: response
+          count: 5
+
+      # Get chat history
+      - get:
+          url: "/api/chat/sessions/{{ sessionId }}/messages"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+
+  # ============================================
+  # HEALTH CHECK (Constant Background Load)
+  # ============================================
+  - name: "Health Check"
+    weight: 5
+    flow:
+      - get:
+          url: "/api/health"
+          expect:
+            - statusCode: 200
+            - hasProperty: status
+
+# ============================================
+# CUSTOM FUNCTIONS
+# ============================================
+processor: "./load-test-processor.js"
