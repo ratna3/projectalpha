@@ -1,0 +1,18 @@
+# Lightweight Python environment for Python execution
+FROM python:3.11-alpine
+
+# Install common Python packages
+RUN pip install --no-cache-dir \
+    requests \
+    numpy \
+    pandas
+
+# Create workspace directory
+WORKDIR /workspace
+
+# Set security constraints
+RUN adduser -D pythonuser
+USER pythonuser
+
+# Default command (will be overridden)
+CMD ["python", "main.py"]

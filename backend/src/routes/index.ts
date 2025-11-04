@@ -6,12 +6,14 @@ import aiRoutes from './ai';
 import templateRoutes from './templates';
 import chatRoutes from './chat';
 import projectManagementRoutes from './projectManagement';
+import executionRoutes from './execution';
 
 const router = Router();
 
 router.use('/auth', authRoutes);
 router.use('/projects', projectRoutes);
 router.use('/project-management', projectManagementRoutes);
+router.use('/execution', executionRoutes);
 router.use('/ai', aiRoutes);
 router.use('/templates', templateRoutes);
 router.use('/chat', chatRoutes);

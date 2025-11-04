@@ -1,0 +1,14 @@
+# Lightweight Node.js environment for JavaScript/TypeScript execution
+FROM node:18-alpine
+
+# Install tsx for TypeScript execution
+RUN npm install -g tsx
+
+# Create workspace directory
+WORKDIR /workspace
+
+# Set security constraints
+USER node
+
+# Default command (will be overridden)
+CMD ["node", "index.js"]
