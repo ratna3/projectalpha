@@ -5,11 +5,13 @@ import healthRoutes from './health';
 import aiRoutes from './ai';
 import templateRoutes from './templates';
 import chatRoutes from './chat';
+import projectManagementRoutes from './projectManagement';
 
 const router = Router();
 
 router.use('/auth', authRoutes);
 router.use('/projects', projectRoutes);
+router.use('/project-management', projectManagementRoutes);
 router.use('/ai', aiRoutes);
 router.use('/templates', templateRoutes);
 router.use('/chat', chatRoutes);

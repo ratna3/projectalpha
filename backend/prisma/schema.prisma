@@ -45,8 +45,9 @@ model Project {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  files File[]
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files    File[]
+  versions ProjectVersion[]
 
   @@map("projects")
 }
@@ -106,4 +107,34 @@ model ChatMessage {
   session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   @@map("chat_messages")
+}
+
+model ProjectVersion {
+  id        String   @id @default(cuid())
+  projectId String
+  message   String
+  snapshot  String   @db.Text // JSON snapshot of all files
+  createdBy String
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_versions")
+}
+
+model ProjectTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  category    String // starter, component, api, full-stack
+  thumbnail   String?
+  tags        String[] // react, typescript, express, etc.
+  files       String   @db.Text // JSON structure of template files
+  metadata    Json? // dependencies, scripts, config
+  isPublic    Boolean  @default(true)
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("project_templates")
 }
