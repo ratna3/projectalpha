@@ -12,6 +12,7 @@ import cacheRoutes from './cache';
 import generationRoutes from './generation';
 import componentRoutes from './components';
 import deploymentRoutes from './deployments';
+import collaborationRoutes from './collaboration';
 
 const router = Router();
 
@@ -24,6 +25,7 @@ router.use('/cache', cacheRoutes);
 router.use('/generation', generationRoutes);
 router.use('/components', componentRoutes);
 router.use('/deployments', deploymentRoutes);
+router.use('/collaboration', collaborationRoutes);
 router.use('/ai', aiRoutes);
 router.use('/templates', templateRoutes);
 router.use('/chat', chatRoutes);

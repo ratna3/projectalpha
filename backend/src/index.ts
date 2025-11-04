@@ -2,14 +2,19 @@ import express, { Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import { createServer } from 'http';
 import { config } from './config';
 import { redisClient } from './config/redis';
 import { prisma } from './config/database';
 import routes from './routes';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { templateService } from './services/templates';
+import { websocketService } from './services/collaboration/websocket.service';
 
 const app: Express = express();
+
+// Create HTTP server for Socket.IO
+const httpServer = createServer(app);
 
 // Middleware
 app.use(helmet());
@@ -42,8 +47,12 @@ const startServer = async () => {
     const templateStats = templateService.getStats();
     console.log(`✅ Template service initialized (${templateStats.totalTemplates} templates loaded)`);
 
+    // Initialize WebSocket server
+    websocketService.initializeServer(httpServer);
+    console.log('✅ WebSocket server initialized');
+
     // Start server
-    const server = app.listen(config.port, () => {
+    const server = httpServer.listen(config.port, () => {
       console.log(`
 ╔════════════════════════════════════════════════════════════╗
 ║                                                            ║
@@ -55,6 +64,7 @@ const startServer = async () => {
 ║   Database:    ✅ Connected                               ║
 ║   Redis:       ${redisClient.isReady() ? '✅ Connected' : '❌ Disconnected'}                              ║
 ║   Templates:   ✅ ${templateStats.totalTemplates.toString()} loaded${' '.repeat(37 - templateStats.totalTemplates.toString().length)}║
+║   WebSocket:   ✅ Ready                                   ║
 ║                                                            ║
 ╚════════════════════════════════════════════════════════════╝
       `);

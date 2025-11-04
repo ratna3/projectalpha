@@ -18,8 +18,16 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  projects Project[]
-  sessions Session[]
+  projects              Project[]
+  sessions              Session[]
+  shares                ProjectShare[]
+  collaborations        ProjectCollaborator[] @relation("CollaboratorUser")
+  invitedCollaborators  ProjectCollaborator[] @relation("CollaboratorInviter")
+  comments              Comment[]             @relation("CommentAuthor")
+  resolvedComments      Comment[]             @relation("CommentResolver")
+  activities            ProjectActivity[]
+  forkedProjects        ProjectFork[]
+  presence              CollaboratorPresence[]
 
   @@map("users")
 }
@@ -45,9 +53,16 @@ model Project {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  files    File[]
-  versions ProjectVersion[]
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files         File[]
+  versions      ProjectVersion[]
+  shares        ProjectShare[]
+  collaborators ProjectCollaborator[]
+  comments      Comment[]
+  activities    ProjectActivity[]
+  originalForks ProjectFork[]          @relation("OriginalProject")
+  forkedFrom    ProjectFork?           @relation("ForkedProject")
+  presence      CollaboratorPresence[]
 
   @@map("projects")
 }
@@ -571,4 +586,136 @@ model DeploymentConfig {
   @@index([projectId])
   @@index([provider])
   @@map("deployment_configs")
+}
+
+// ============================================
+// PHASE 5.4: COLLABORATION FEATURES
+// ============================================
+
+model ProjectShare {
+  id          String   @id @default(cuid())
+  projectId   String
+  shareToken  String   @unique // Unique shareable token
+  permission  String   @default("view") // view, comment, edit
+  expiresAt   DateTime?
+  accessCount Int      @default(0)
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy User    @relation(fields: [createdById], references: [id])
+
+  @@index([projectId])
+  @@index([shareToken])
+  @@index([createdById])
+  @@map("project_shares")
+}
+
+model ProjectCollaborator {
+  id         String    @id @default(cuid())
+  projectId  String
+  userId     String
+  role       String    @default("viewer") // owner, editor, viewer
+  invitedBy  String?
+  joinedAt   DateTime  @default(now())
+  leftAt     DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  project  Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user     User    @relation("CollaboratorUser", fields: [userId], references: [id])
+  inviter  User?   @relation("CollaboratorInviter", fields: [invitedBy], references: [id])
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+  @@index([userId])
+  @@map("project_collaborators")
+}
+
+model Comment {
+  id            String    @id @default(cuid())
+  projectId     String
+  fileId        String?
+  lineNumber    Int?
+  content       String    @db.Text
+  authorId      String
+  parentId      String? // For threaded replies
+  resolved      Boolean   @default(false)
+  resolvedById  String?
+  resolvedAt    DateTime?
+  mentions      String[] // User IDs mentioned in comment
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author       User      @relation("CommentAuthor", fields: [authorId], references: [id])
+  parent       Comment?  @relation("CommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies      Comment[] @relation("CommentThread")
+  resolvedBy   User?     @relation("CommentResolver", fields: [resolvedById], references: [id])
+
+  @@index([projectId])
+  @@index([fileId])
+  @@index([authorId])
+  @@index([parentId])
+  @@map("comments")
+}
+
+model ProjectActivity {
+  id         String   @id @default(cuid())
+  projectId  String
+  userId     String?
+  action     String // created, updated, deleted, commented, shared, forked, deployed
+  entityType String? // file, folder, comment, deployment
+  entityId   String?
+  metadata   Json? // Additional action context
+  timestamp  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id])
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([timestamp])
+  @@index([action])
+  @@map("project_activities")
+}
+
+model ProjectFork {
+  id                String   @id @default(cuid())
+  originalProjectId String
+  forkedProjectId   String   @unique
+  forkedById        String
+  forkedAt          DateTime @default(now())
+  lastSyncAt        DateTime?
+  isSynced          Boolean  @default(false)
+
+  originalProject Project @relation("OriginalProject", fields: [originalProjectId], references: [id], onDelete: Cascade)
+  forkedProject   Project @relation("ForkedProject", fields: [forkedProjectId], references: [id], onDelete: Cascade)
+  forkedBy        User    @relation(fields: [forkedById], references: [id])
+
+  @@index([originalProjectId])
+  @@index([forkedProjectId])
+  @@index([forkedById])
+  @@map("project_forks")
+}
+
+model CollaboratorPresence {
+  id             String    @id @default(cuid())
+  projectId      String
+  userId         String
+  status         String    @default("online") // online, away, idle, offline
+  cursorPosition Json? // { line: number, column: number }
+  currentFile    String?
+  lastSeen       DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+  @@index([userId])
+  @@index([lastSeen])
+  @@map("collaborator_presence")
 }
