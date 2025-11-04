@@ -9,6 +9,7 @@ import projectManagementRoutes from './projectManagement';
 import executionRoutes from './execution';
 import databaseRoutes from './database';
 import cacheRoutes from './cache';
+import generationRoutes from './generation';
 
 const router = Router();
 
@@ -18,6 +19,7 @@ router.use('/project-management', projectManagementRoutes);
 router.use('/execution', executionRoutes);
 router.use('/database', databaseRoutes);
 router.use('/cache', cacheRoutes);
+router.use('/generation', generationRoutes);
 router.use('/ai', aiRoutes);
 router.use('/templates', templateRoutes);
 router.use('/chat', chatRoutes);

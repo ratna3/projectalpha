@@ -241,3 +241,120 @@ model DatabaseAuditLog {
   @@index([createdAt])
   @@map("database_audit_logs")
 }
+
+model GenerationWorkflow {
+  id          String   @id @default(cuid())
+  projectId   String
+  userId      String
+  name        String
+  description String?
+  status      String   @default("in_progress") // in_progress, completed, cancelled, failed
+  currentStep Int      @default(0)
+  totalSteps  Int      @default(5)
+  context     Json? // Workflow context and state
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  steps         WorkflowStep[]
+  requirements  Requirement[]
+  confirmations Confirmation[]
+  snapshots     WorkflowSnapshot[]
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([status])
+  @@map("generation_workflows")
+}
+
+model WorkflowStep {
+  id          String   @id @default(cuid())
+  workflowId  String
+  stepNumber  Int
+  stepType    String // gather_requirements, generate_code, refine_code, confirm, apply
+  title       String
+  description String?
+  status      String   @default("pending") // pending, in_progress, completed, skipped, failed
+  input       Json? // Step input data
+  output      Json? // Step output/result
+  aiResponse  String?  @db.Text
+  duration    Int? // milliseconds
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workflow GenerationWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId])
+  @@index([stepNumber])
+  @@index([status])
+  @@map("workflow_steps")
+}
+
+model Requirement {
+  id          String   @id @default(cuid())
+  workflowId  String
+  category    String // feature, ui, api, database, deployment
+  name        String
+  description String   @db.Text
+  priority    String   @default("medium") // low, medium, high, critical
+  status      String   @default("pending") // pending, approved, rejected, modified
+  metadata    Json? // Additional requirement details
+  extractedBy String   @default("ai") // ai, user
+  validatedBy String? // user_id who validated
+  validatedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workflow GenerationWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId])
+  @@index([category])
+  @@index([status])
+  @@map("requirements")
+}
+
+model Confirmation {
+  id          String   @id @default(cuid())
+  workflowId  String
+  stepNumber  Int
+  confirmationType String // code_preview, requirement_review, final_approval
+  title       String
+  description String?
+  previewData Json? // Preview of changes
+  status      String   @default("pending") // pending, approved, rejected
+  feedback    String?  @db.Text
+  approvedBy  String?
+  approvedAt  DateTime?
+  rejectedBy  String?
+  rejectedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workflow GenerationWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId])
+  @@index([status])
+  @@map("confirmations")
+}
+
+model WorkflowSnapshot {
+  id          String   @id @default(cuid())
+  workflowId  String
+  stepNumber  Int
+  name        String
+  description String?
+  state       Json // Complete workflow state
+  files       Json // File snapshots
+  checksum    String // SHA-256 checksum
+  canRollback Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  workflow GenerationWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId])
+  @@index([stepNumber])
+  @@map("workflow_snapshots")
+}
