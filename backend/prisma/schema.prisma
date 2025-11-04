@@ -138,3 +138,106 @@ model ProjectTemplate {
 
   @@map("project_templates")
 }
+
+model DatabaseMigration {
+  id          String   @id @default(cuid())
+  name        String   @unique // Migration name (timestamp_description)
+  description String?
+  sql         String   @db.Text // SQL content of migration
+  checksum    String // MD5 hash for integrity verification
+  status      String   @default("pending") // pending, applied, failed, rolled_back
+  appliedAt   DateTime?
+  rolledBackAt DateTime?
+  executionTime Int? // milliseconds
+  error       String?  @db.Text
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([appliedAt])
+  @@map("database_migrations")
+}
+
+model DatabaseBackup {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  filePath    String // Path to backup file
+  fileSize    BigInt // Size in bytes
+  format      String   @default("sql") // sql, dump, custom
+  compressed  Boolean  @default(true)
+  checksum    String // SHA256 hash for integrity
+  status      String   @default("pending") // pending, completed, failed, restored, deleted
+  metadata    Json? // Database size, table counts, duration, etc.
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+  restoredAt  DateTime?
+  error       String?  @db.Text
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("database_backups")
+}
+
+model SeedData {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  category    String // users, projects, templates, demo
+  data        String   @db.Text // JSON data to seed
+  dependencies String[] // Names of seeds this depends on
+  order       Int      @default(0) // Execution order
+  isActive    Boolean  @default(true)
+  lastSeededAt DateTime?
+  seedCount   Int      @default(0)
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([order])
+  @@map("seed_data")
+}
+
+model GeneratedSchema {
+  id          String   @id @default(cuid())
+  projectId   String?
+  name        String
+  description String?
+  schema      String   @db.Text // Prisma schema content
+  metadata    Json? // Models count, relations, indexes
+  isValidated Boolean  @default(false)
+  validationErrors String? @db.Text
+  isApplied   Boolean  @default(false)
+  appliedAt   DateTime?
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([isApplied])
+  @@map("generated_schemas")
+}
+
+model DatabaseAuditLog {
+  id          String   @id @default(cuid())
+  action      String // migration_apply, migration_rollback, backup_create, backup_restore, seed_run, schema_validate
+  entityType  String // migration, backup, seed, schema
+  entityId    String?
+  userId      String?
+  details     Json? // Action-specific details
+  status      String // success, failed
+  error       String?  @db.Text
+  duration    Int? // milliseconds
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([action])
+  @@index([entityType])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("database_audit_logs")
+}
