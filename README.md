@@ -1,22 +1,34 @@
-# 🎨 MinimeAI - Full-Stack Application Generator
+# 🎨 MinimeAI - AI-Powered Full-Stack Application Generator
 
-> **"Because who cares about frontend, right?"** - We'll generate it anyway! 🚀
+> **Transform your ideas into production-ready applications in seconds** 🚀
 
 ![MinimeAI Banner](https://img.shields.io/badge/MinimeAI-AI%20Powered-blueviolet?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react)
 ![Node.js](https://img.shields.io/badge/Node.js-20-339933?style=for-the-badge&logo=node.js)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791?style=for-the-badge&logo=postgresql)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker)
+
+[![Tests](https://github.com/ratna3/projectalpha/workflows/CI/badge.svg)](https://github.com/ratna3/projectalpha/actions)
+[![Code Coverage](https://codecov.io/gh/ratna3/projectalpha/branch/main/graph/badge.svg)](https://codecov.io/gh/ratna3/projectalpha)
+[![Security](https://snyk.io/test/github/ratna3/projectalpha/badge.svg)](https://snyk.io/test/github/ratna3/projectalpha)
 
 ---
 
 ## 🌟 What is MinimeAI?
 
-**MinimeAI** is an AI-powered platform that generates complete full-stack web applications with just one click. Inspired by Lovable.dev, MinimeAI combines the power of generative AI with modern development tools to create production-ready applications in seconds.
+**MinimeAI** is an AI-powered platform that generates complete full-stack web applications through natural conversation. Simply describe what you want to build, and MinimeAI creates production-ready code with full frontend, backend, database schema, and deployment configuration - all in seconds.
+
+Inspired by Lovable.dev and powered by advanced AI models (Google Gemini, OpenAI, or **Local LLMs**), MinimeAI combines the intelligence of large language models with modern development tools to revolutionize how applications are built.
+
+**🆕 Now supports local LLM models!** Run MinimeAI with your own uncensored models like Qwen, LLaMA, Mistral, and more using LM Studio or Ollama.
 
 ### ✨ Key Features
 
 - 🤖 **AI-Powered Generation**: Chat with AI to build your entire application
+- 🎯 **Multiple AI Providers**: Google Gemini, OpenAI, or **Local LLMs** (LM Studio, Ollama)
+- 🔓 **Uncensored Models**: Support for Qwen, LLaMA, Mistral, and other open-source models
 - ⚡ **One-Click Creation**: Complete frontend, backend, and database in seconds
 - 💻 **Built-in Editor**: Monaco Editor for seamless code editing
 - 👁️ **Live Preview**: See your changes in real-time
@@ -24,6 +36,7 @@
 - 🚀 **Instant Deployment**: Deploy to Vercel, Netlify, or Railway with one click
 - 📦 **Export Projects**: Download as ZIP or push to GitHub
 - 🔄 **Iterative Development**: Refine and improve with conversational AI
+- 🔒 **Privacy-First**: Run completely offline with local LLMs
 
 ---
 
@@ -483,25 +496,115 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-## 📞 Support
+## 🏆 Achievements
 
-- **Documentation**: [docs.minimeai.dev](https://docs.minimeai.dev)
-- **Discord**: [Join our community](https://discord.gg/minimeai)
-- **Email**: support@minimeai.dev
-- **Twitter**: [@MinimeAI](https://twitter.com/minimeai)
+MinimeAI has been built through a comprehensive, phased development approach:
+
+### Phase 7.3: Launch Preparation ✅
+- 📚 **Comprehensive Documentation**: 
+  - Complete setup guide (INSTRUCTIONS_FOR_HUMAN.md - 848 lines)
+  - Beta testing guide (BETA_TESTING_GUIDE.md - 237 lines)
+  - Production checklist (PRODUCTION_CHECKLIST.md - 296 lines, 88 checkpoints)
+  
+- 🤖 **Local LLM Integration**:
+  - Support for LM Studio and Ollama
+  - Qwen 2.5 Coder 14B integration
+  - OpenAI-compatible API implementation
+  - LocalLLMService with 219 lines of code
+  
+- 🚀 **Deployment Automation**:
+  - Production deployment script (beta-setup.sh - 331 lines)
+  - Automated rollback procedures (rollback.sh - 190 lines)
+  - Zero-downtime deployment strategy (deploy-production.sh - 338 lines)
+  
+- 🐛 **Bug Fixes & Optimizations**:
+  - Web-vitals v4 migration (FID → INP)
+  - Tailwind CSS error resolution
+  - Import path corrections
+  - Security hardening (comprehensive .gitignore)
+
+### Phase 7.2: DevOps Infrastructure ✅
+- 🐳 **Docker Integration**: Multi-stage builds, development/production configs
+- 🔄 **CI/CD Pipeline**: GitHub Actions with automated testing and deployment
+- 📊 **Monitoring**: Sentry error tracking, LogRocket session replay
+- 🔒 **Security**: Rate limiting, CORS, helmet protection, input validation
+- 🌍 **Environment Management**: Dev/staging/production configurations
+
+### Phase 7.1: Documentation ✅
+- 📖 **API Documentation**: Complete REST API reference
+- 👨‍💻 **Developer Guide**: Contribution guidelines and code standards
+- 👥 **User Guide**: End-user documentation with tutorials
+- 🚀 **Deployment Guide**: Step-by-step deployment instructions
+- 📈 **Beta Testing Guide**: Comprehensive testing program
+
+### Earlier Phases (1.0 - 6.2) ✅
+- ✅ Core architecture and database design
+- ✅ AI service integration (Gemini, OpenAI)
+- ✅ Real-time collaboration features
+- ✅ Project management system
+- ✅ Code editor integration (Monaco)
+- ✅ Authentication & authorization
+- ✅ Template system
+- ✅ Performance optimization
+- ✅ Testing infrastructure (unit, integration, E2E)
+- ✅ Security hardening
+
+**Total Lines of Code Written**: ~50,000+ lines across 200+ files
+
+**Technologies Mastered**: React 18, TypeScript, Node.js, Express, PostgreSQL, Prisma, Docker, Redis, WebSockets, AI Integration, DevOps
 
 ---
 
-## ⭐ Star History
+## 👨‍💻 Author
 
-[![Star History Chart](https://api.star-history.com/svg?repos=yourusername/minimeai&type=Date)](https://star-history.com/#yourusername/minimeai&Date)
+**Ratna Kirti**
+
+- 📧 **Email**: [ratnakirtiscr@gmail.com](mailto:ratnakirtiscr@gmail.com)
+- 💬 **Discord**: [Join MinimeAI Community](https://discord.gg/6nkRSETm)
+- 🐙 **GitHub**: [@ratna3](https://github.com/ratna3)
+- 🐦 **X (Twitter)**: [@RatnaKirti1](https://x.com/RatnaKirti1)
+
+---
+
+## 📞 Community & Support
+
+- 💬 **Discord Server**: [Join us!](https://discord.gg/6nkRSETm) - Get help, share projects, and connect with other developers
+- 📧 **Email Support**: [ratnakirtiscr@gmail.com](mailto:ratnakirtiscr@gmail.com)
+- 🐙 **GitHub Issues**: [Report bugs or request features](https://github.com/ratna3/projectalpha/issues)
+- 🐦 **Follow on X**: [@RatnaKirti1](https://x.com/RatnaKirti1) - Get updates and news
+
+### Contributing
+
+We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
+
+---
+
+## ⭐ Show Your Support
+
+If you find MinimeAI useful, please consider:
+- ⭐ **Starring this repository**
+- 🐦 **Sharing on social media**
+- 💬 **Joining our Discord community**
+- 🐛 **Reporting bugs or suggesting features**
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
 <div align="center">
 
-**Made with ❤️ by developers who care about frontend (sometimes)**
+**Made with ❤️ and AI by Ratna Kirti**
 
-[Website](https://minimeai.dev) • [Documentation](https://docs.minimeai.dev) • [Blog](https://blog.minimeai.dev)
+*Transforming ideas into reality, one conversation at a time* ✨
+
+[Discord](https://discord.gg/6nkRSETm) • [GitHub](https://github.com/ratna3) • [X (Twitter)](https://x.com/RatnaKirti1)
+
+---
+
+**MinimeAI v1.0** - AI-Powered Full-Stack Generation 🚀
 
 </div>
