@@ -9,6 +9,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-20-339933?style=for-the-badge&logo=node.js)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791?style=for-the-badge&logo=postgresql)
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker)
+![Puter.js](https://img.shields.io/badge/Puter.js-Free%20Claude%20AI-FF6B6B?style=for-the-badge)
 
 [![Tests](https://github.com/ratna3/projectalpha/workflows/CI/badge.svg)](https://github.com/ratna3/projectalpha/actions)
 [![Code Coverage](https://codecov.io/gh/ratna3/projectalpha/branch/main/graph/badge.svg)](https://codecov.io/gh/ratna3/projectalpha)
@@ -20,14 +21,17 @@
 
 **MinimeAI** is an AI-powered platform that generates complete full-stack web applications through natural conversation. Simply describe what you want to build, and MinimeAI creates production-ready code with full frontend, backend, database schema, and deployment configuration - all in seconds.
 
-Inspired by Lovable.dev and powered by advanced AI models (Google Gemini, OpenAI, or **Local LLMs**), MinimeAI combines the intelligence of large language models with modern development tools to revolutionize how applications are built.
+Inspired by Lovable.dev and powered by advanced AI models (**Puter.js + Claude**, Google Gemini, OpenAI, or **Local LLMs**), MinimeAI combines the intelligence of large language models with modern development tools to revolutionize how applications are built.
 
-**🆕 Now supports local LLM models!** Run MinimeAI with your own uncensored models like Qwen, LLaMA, Mistral, and more using LM Studio or Ollama.
+**🆕 Now with FREE unlimited Claude AI via Puter.js!** No API keys required - choose from Claude Sonnet 4.5, Opus 4.1, Haiku 4.5, and more models, all completely free!
+
+**🔓 Also supports local LLM models!** Run MinimeAI with your own uncensored models like Qwen, LLaMA, Mistral, and more using LM Studio or Ollama.
 
 ### ✨ Key Features
 
 - 🤖 **AI-Powered Generation**: Chat with AI to build your entire application
-- 🎯 **Multiple AI Providers**: Google Gemini, OpenAI, or **Local LLMs** (LM Studio, Ollama)
+- 🎯 **Multiple AI Providers**: **Puter.js (FREE Claude)**, Google Gemini, OpenAI, or **Local LLMs**
+- 🆓 **Free Unlimited Claude**: Access Claude Sonnet 4.5, Opus 4.1, Haiku 4.5 - No API keys!
 - 🔓 **Uncensored Models**: Support for Qwen, LLaMA, Mistral, and other open-source models
 - ⚡ **One-Click Creation**: Complete frontend, backend, and database in seconds
 - 💻 **Built-in Editor**: Monaco Editor for seamless code editing

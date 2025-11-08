@@ -11,3 +11,4 @@ export { ChatInput } from './ChatInput';
 export { ChatHistory } from './ChatHistory';
 export { CodePreview } from './CodePreview';
 export { TypingIndicator } from './TypingIndicator';
+export { ModelSelector } from './ModelSelector';

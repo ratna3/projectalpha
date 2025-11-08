@@ -17,20 +17,17 @@ export default function HomePage() {
           <p className="text-lg text-muted-foreground italic">
             Because who cares about frontend, right? We'll generate it anyway! 🚀
           </p>
+          <p className="text-sm text-purple-600 dark:text-purple-400 font-semibold mt-2">
+            ✨ Now with FREE unlimited Claude AI via Puter.js
+          </p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Link
-            to="/chat"
+            to="/editor"
             className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 bg-primary-600 text-white hover:bg-primary-700 h-12 px-8 py-3 text-lg"
           >
-            Start Chatting
-          </Link>
-          <Link
-            to="/editor"
-            className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 border border-input hover:bg-accent hover:text-accent-foreground h-12 px-8 py-3 text-lg"
-          >
-            Code Editor
+            🚀 Start Building Now
           </Link>
           <Link
             to="/projects"
@@ -48,8 +45,8 @@ export default function HomePage() {
           />
           <FeatureCard
             icon="🤖"
-            title="AI-Powered"
-            description="Leverages generative AI for intelligent code generation"
+            title="Free Claude AI"
+            description="Unlimited access to Claude Sonnet, Opus, and Haiku models"
           />
           <FeatureCard
             icon="🎨"
